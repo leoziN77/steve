@@ -183,13 +183,19 @@ public partial class Island
         var pages = Math.Max(1, (week.Projects.Length + perPage - 1) / perPage);
         projectPage = Math.Clamp(projectPage, 0, pages - 1);
         WeekProjectsEmpty.Visibility = week.Projects.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        WeekProjects.ItemsSource = week.Projects.Skip(projectPage * perPage).Take(perPage).ToArray();
+        var projects = week.Projects.Skip(projectPage * perPage).Take(perPage).ToArray();
+        WeekProjects.ItemsSource = projects;
+        WeekProjects.Height = projects.Length * 20;
         ProjectNavigation.Visibility = pages > 1 ? Visibility.Visible : Visibility.Collapsed;
         ProjectPageLabel.Text = $"{projectPage + 1} / {pages}";
         PreviousProjects.IsEnabled = projectPage > 0;
         NextProjects.IsEnabled = projectPage < pages - 1;
         if (page == IslandPage.Week)
-            ResizeIsland(animate: true);
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (page == IslandPage.Week)
+                    ResizeIsland(animate: true);
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void SetWeekStatus(string text)
@@ -197,7 +203,11 @@ public partial class Island
         WeekStatus.Text = text;
         WeekStatus.Visibility = Visibility.Visible;
         if (page == IslandPage.Week)
-            ResizeIsland(animate: true);
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (page == IslandPage.Week)
+                    ResizeIsland(animate: true);
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void BrowseCodex(object sender, RoutedEventArgs e)

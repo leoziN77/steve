@@ -45,6 +45,7 @@ public partial class Portal : Window
         DictationLanguages.ItemsSource = new[] { "Português", "English", "Español" };
         DictationKeys.SelectedIndex = Math.Clamp((int)Options.DictationShortcut, 0, 3);
         DictationLanguages.SelectedIndex = Options.DictationLanguage switch { "en" => 1, "es" => 2, _ => 0 };
+        AddAppearanceChoices();
         initialized = true;
         RefreshDisplays();
         RefreshCity();
@@ -63,6 +64,33 @@ public partial class Portal : Window
                 RefreshMicrophones();
         };
         FloatingWindow.Configure(this);
+    }
+
+    private void AddAppearanceChoices()
+    {
+        foreach (var (name, color) in Island.AccentThemes)
+        {
+            var choice = new System.Windows.Controls.RadioButton
+            {
+                GroupName = "SteveAccent", Style = (Style)FindResource("PillChoice"), Padding = new Thickness(5),
+                ToolTip = name, IsChecked = Options.AccentTheme == name,
+                Content = new System.Windows.Shapes.Ellipse { Width = 19, Height = 19, Fill = new SolidColorBrush(color) }
+            };
+            System.Windows.Automation.AutomationProperties.SetName(choice, name);
+            choice.Click += (_, _) => { Options.AccentTheme = name; SaveOptions(); };
+            AccentChoices.Children.Add(choice);
+        }
+
+        foreach (var seconds in new[] { 3, 5, 7, 0 })
+        {
+            var choice = new System.Windows.Controls.RadioButton
+            {
+                GroupName = "SteveCollapse", Style = (Style)FindResource("PillChoice"), Padding = new Thickness(12, 5, 12, 5),
+                Content = seconds == 0 ? "Nunca" : $"{seconds} s", IsChecked = Options.AutoCollapseSeconds == seconds
+            };
+            choice.Click += (_, _) => { Options.AutoCollapseSeconds = seconds; SaveOptions(); };
+            CollapseChoices.Children.Add(choice);
+        }
     }
 
     private void SelectAgent(object sender, SelectionChangedEventArgs e)

@@ -61,6 +61,8 @@ public partial class Island : Window
     public Island()
     {
         InitializeComponent();
+        ApplyAccent();
+        collapseTimer.Tick += (_, _) => CheckOutsideClick();
         EnsureFrame(Monitors.WorkAreaInDips(Monitors.Selected(Options.Monitor)), 42);
         FloatingWindow.Configure(this, passive: true);
         InitializeDashboard();
@@ -122,6 +124,8 @@ public partial class Island : Window
 
     internal void ApplyOptions()
     {
+        ApplyAccent();
+        UpdateCollapseTimer();
         Place();
         UpdateFullscreen();
         if (weatherCity != Options.City || !Options.Weather)
@@ -232,8 +236,9 @@ public partial class Island : Window
         }
         track = current;
         var playing = current?.Playing == true;
-        Backdrop.Visibility = BackdropShade.Visibility = current?.Cover is not null && Options.AlbumColors
+        Backdrop.Visibility = BackdropShade.Visibility = playing && current?.Cover is not null && Options.AlbumColors
             ? Visibility.Visible : Visibility.Collapsed;
+        ThemeBackdrop.Visibility = Backdrop.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         UpdateEyes();
         TrackTitle.Text = current?.Title ?? "Spotify";
         TrackArtist.Text = current?.Artist ?? "Dê play no Spotify para Windows.";
@@ -304,6 +309,7 @@ public partial class Island : Window
             return;
 
         page = next;
+        UpdateCollapseTimer();
         FloatingWindow.SetPassive(this, !ExpandedView);
         UpdateHeaderActions();
         EyeButton.HorizontalAlignment = ExpandedView ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Stretch;
@@ -432,6 +438,10 @@ public partial class Island : Window
     {
         var frame = Shell.BorderThickness;
         var margin = Expanded.Margin;
+        WeekProjects.InvalidateMeasure();
+        WeekBreakdown.Child.InvalidateMeasure();
+        WeekBreakdown.InvalidateMeasure();
+        WeekPage.InvalidateMeasure();
         WeekPage.Measure(new Size(Math.Max(0, width - frame.Left - frame.Right - margin.Left - margin.Right), double.PositiveInfinity));
         return Math.Ceiling(IslandHeaderRow.Height.Value + frame.Top + frame.Bottom + margin.Top + margin.Bottom + WeekPage.DesiredSize.Height + 3);
     }
@@ -660,6 +670,7 @@ public partial class Island : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        collapseTimer.Stop();
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         tick.Stop();
         ShutdownDictation();

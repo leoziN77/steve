@@ -5,6 +5,8 @@
     <SolidColorBrush x:Key="Ink" Color="#F4F1FC"/>
     <SolidColorBrush x:Key="Muted" Color="#AEA6BE"/>
     <SolidColorBrush x:Key="Accent" Color="#D9CAFF"/>
+    <SolidColorBrush x:Key="AccentSurface" Color="#332742"/>
+    <SolidColorBrush x:Key="AccentSelection" Color="#2C2736"/>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
@@ -27,7 +29,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#8876AA"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".72"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".4"/></Trigger>
             </ControlTemplate.Triggers>

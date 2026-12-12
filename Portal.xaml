@@ -42,7 +42,7 @@
     <Style TargetType="TextBox">
       <Setter Property="Background" Value="{StaticResource ControlSurfaceBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-      <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
       <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
       <Setter Property="Padding" Value="10,7"/>
       <Setter Property="MinHeight" Value="34"/>
@@ -74,7 +74,7 @@
           <Border Background="{StaticResource RailBrush}" CornerRadius="2" Height="4" VerticalAlignment="Center" Margin="6,0"/>
           <Track x:Name="PART_Track">
             <Track.DecreaseRepeatButton>
-              <RepeatButton Style="{StaticResource SliderRailButton}" Background="#B79CE9" Command="{x:Static Slider.DecreaseLarge}"/>
+              <RepeatButton Style="{StaticResource SliderRailButton}" Background="{DynamicResource Accent}" Command="{x:Static Slider.DecreaseLarge}"/>
             </Track.DecreaseRepeatButton>
             <Track.IncreaseRepeatButton>
               <RepeatButton Style="{StaticResource SliderRailButton}" Background="Transparent" Command="{x:Static Slider.IncreaseLarge}"/>
@@ -82,7 +82,7 @@
             <Track.Thumb>
               <Thumb Width="15" Height="15">
                 <Thumb.Template><ControlTemplate TargetType="Thumb">
-                  <Ellipse Fill="#EFEBF6" Stroke="#AC96CB" StrokeThickness="1"/>
+                  <Ellipse Fill="#EFEBF6" Stroke="{DynamicResource Accent}" StrokeThickness="1"/>
                 </ControlTemplate></Thumb.Template>
               </Thumb>
             </Track.Thumb>
@@ -97,7 +97,7 @@
     <Style TargetType="ProgressBar">
       <Setter Property="Height" Value="4"/>
       <Setter Property="Background" Value="{StaticResource RailBrush}"/>
-      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
         <Grid x:Name="PART_Track">
           <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
@@ -135,7 +135,7 @@
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
               <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0" RecognizesAccessKey="True"/>
               <Border x:Name="Rail" Grid.Column="1" Background="#453955" Width="35" Height="19" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-              <Ellipse x:Name="Knob" Grid.Column="1" Fill="#C5B7DB" Width="11" Height="11" Margin="0,0,19,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <Ellipse x:Name="Knob" Grid.Column="1" Fill="{DynamicResource Accent}" Width="11" Height="11" Margin="0,0,19,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
@@ -163,9 +163,9 @@
             <ContentPresenter Margin="{TemplateBinding Padding}"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Well" Property="Background" Value="#332A44"/><Setter TargetName="Well" Property="BorderBrush" Value="#776394"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Well" Property="Background" Value="{DynamicResource AccentSurface}"/><Setter TargetName="Well" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="#726582"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value>
       </Setter>
@@ -176,7 +176,7 @@
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
         <Border x:Name="OptionSurface" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
           <DockPanel>
-            <Path x:Name="SelectedMark" DockPanel.Dock="Right" Data="M 1,4 L 4,7 L 9,1" Stroke="{StaticResource Accent}"
+            <Path x:Name="SelectedMark" DockPanel.Dock="Right" Data="M 1,4 L 4,7 L 9,1" Stroke="{DynamicResource Accent}"
                   StrokeThickness="1.5" Width="10" Height="8" VerticalAlignment="Center" Margin="9,0,0,0" Opacity="0"/>
             <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -184,10 +184,10 @@
         </Border>
         <ControlTemplate.Triggers>
           <Trigger Property="IsSelected" Value="True">
-            <Setter TargetName="OptionSurface" Property="Background" Value="#322A40"/>
+            <Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource AccentSurface}"/>
             <Setter TargetName="SelectedMark" Property="Opacity" Value="1"/>
           </Trigger>
-          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="#3B3447"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource AccentSelection}"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -209,7 +209,7 @@
           </ToggleButton>
           <DockPanel IsHitTestVisible="False" Margin="10,0,9,0">
             <Path DockPanel.Dock="Right" Data="M 1,1 L 5,5 L 9,1" Width="10" Height="6" VerticalAlignment="Center"
-                  Stroke="{StaticResource Accent}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                  Stroke="{DynamicResource Accent}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
             <TextBlock x:Name="PickerLabel" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{TemplateBinding Foreground}"
                        TextTrimming="CharacterEllipsis" Text="{Binding SelectionBoxItem, RelativeSource={RelativeSource TemplatedParent}}"/>
           </DockPanel>
@@ -230,6 +230,23 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="PillChoice" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Choice" Background="#25242D" BorderThickness="1" BorderBrush="Transparent" CornerRadius="13" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Choice" Property="Background" Value="#35343D"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Choice" Property="Background" Value="{DynamicResource AccentSurface}"/><Setter TargetName="Choice" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Choice" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="TabItem">
       <Setter Property="Foreground" Value="#BEBDC8"/>
       <Setter Property="Margin" Value="0,1,0,3"/>
@@ -240,8 +257,8 @@
           <Border x:Name="Tile" CornerRadius="9" Background="Transparent" Padding="8,6">
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition Width="37"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Border Width="28" Height="28" HorizontalAlignment="Left" Background="#332742" CornerRadius="8">
-                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" Foreground="#E3CDFF"
+              <Border Width="28" Height="28" HorizontalAlignment="Left" Background="{DynamicResource AccentSurface}" CornerRadius="8">
+                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}"
                            VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="13"/>
               </Border>
               <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" TextElement.FontSize="13"/>
@@ -250,7 +267,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#24242C"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="Background" Value="#292832"/></Trigger>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#2C2736"/><Setter Property="Foreground" Value="#F3ECFA"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSelection}"/><Setter Property="Foreground" Value="#F3ECFA"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value>
       </Setter>
@@ -277,10 +294,10 @@
                   </StackPanel>
                 </Grid>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5,16,0,20">
-                  <Border Width="34" Height="34" Background="#342645" CornerRadius="10" Margin="0,0,10,0">
+                  <Border Width="34" Height="34" Background="{DynamicResource AccentSurface}" CornerRadius="10" Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                      <Border Background="#ECDBFF" CornerRadius="3" Width="6" Height="10" Margin="0,0,4,0"/>
-                      <Border Background="#CAA5FA" CornerRadius="3" Width="6" Height="10"/>
+                      <Border Background="{DynamicResource Accent}" CornerRadius="3" Width="6" Height="10" Margin="0,0,4,0"/>
+                      <Border Background="{DynamicResource Accent}" CornerRadius="3" Width="6" Height="10"/>
                     </StackPanel>
                   </Border>
                   <StackPanel VerticalAlignment="Center">
@@ -290,7 +307,7 @@
                 </StackPanel>
                 <Button DockPanel.Dock="Bottom" Click="QuitSteve" HorizontalAlignment="Left" Margin="4,0,0,0"
                         Padding="9,5" Background="#24242B" Foreground="{StaticResource Muted}" Content="Sair da Steve"/>
-                <TabPanel DockPanel.Dock="Top" IsItemsHost="True" KeyboardNavigation.TabIndex="0"/>
+                <StackPanel DockPanel.Dock="Top" IsItemsHost="True" KeyboardNavigation.TabIndex="0"/>
               </DockPanel>
             </Border>
             <Grid Grid.Column="1">
@@ -337,6 +354,14 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
               <TextBlock Style="{StaticResource Label}" Text="O que aparece na ilha"/>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Cor da Steve" FontWeight="SemiBold"/>
+                  <WrapPanel x:Name="AccentChoices" Margin="0,8,0,12"/>
+                  <TextBlock Text="Recolher após clicar fora" FontWeight="SemiBold"/>
+                  <WrapPanel x:Name="CollapseChoices" Margin="0,8,0,0"/>
+                </StackPanel>
+              </Border>
               <TextBlock Style="{StaticResource Description}" Text="Escolha os dados que quer ver junto do olho."/>
               <TextBlock Style="{StaticResource Description}" Text="Para converter uma imagem em PNG ou JPEG, solte o arquivo sobre a ilha." Margin="0,5,0,0"/>
               <Border Style="{StaticResource Card}">
@@ -434,7 +459,7 @@
                 </DockPanel>
                 <DockPanel Margin="0,10,0,0">
                   <Button x:Name="TestMicrophoneButton" DockPanel.Dock="Left" Click="TestMicrophone" Content="Testar microfone" Padding="10,5" Margin="0,0,10,0"/>
-                  <ProgressBar x:Name="MicrophoneLevel" Maximum="1" Height="4" Foreground="{StaticResource Accent}" Background="#383442"
+                  <ProgressBar x:Name="MicrophoneLevel" Maximum="1" Height="4" Foreground="{DynamicResource Accent}" Background="#383442"
                                VerticalAlignment="Center" AutomationProperties.Name="Nível de entrada do microfone"/>
                 </DockPanel>
                 <TextBlock x:Name="MicrophoneStatus" Style="{StaticResource Description}" Margin="0,6,0,0"/>

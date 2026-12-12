@@ -62,7 +62,7 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Chevron" TargetType="Path">
-      <Setter Property="Stroke" Value="{StaticResource Accent}"/>
+      <Setter Property="Stroke" Value="{DynamicResource Accent}"/>
       <Setter Property="StrokeThickness" Value="1.7"/>
       <Setter Property="StrokeStartLineCap" Value="Round"/>
       <Setter Property="StrokeEndLineCap" Value="Round"/>
@@ -90,7 +90,7 @@
       <Setter Property="Padding" Value="10,8"/><Setter Property="CornerRadius" Value="12"/>
     </Style>
     <Style x:Key="Meter" TargetType="ProgressBar">
-      <Setter Property="Height" Value="4"/><Setter Property="Background" Value="#373541"/><Setter Property="Foreground" Value="#B79CE8"/><Setter Property="Margin" Value="0,4,0,0"/>
+      <Setter Property="Height" Value="4"/><Setter Property="Background" Value="#373541"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Margin" Value="0,4,0,0"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
         <Grid x:Name="PART_Track">
           <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
@@ -104,6 +104,7 @@
           Background="#0D0D12" CornerRadius="21" BorderBrush="#665A5368" BorderThickness="1" MouseLeave="OnMouseLeave">
     <Grid>
       <Grid.Clip><RectangleGeometry x:Name="RoundClip" RadiusX="20" RadiusY="20"/></Grid.Clip>
+      <Border x:Name="ThemeBackdrop" IsHitTestVisible="False"/>
       <Image x:Name="Backdrop" Opacity=".72" Stretch="UniformToFill" Visibility="Collapsed" Margin="-28" IsHitTestVisible="False">
         <Image.Effect><BlurEffect Radius="37" RenderingBias="Performance"/></Image.Effect>
       </Image>
@@ -117,26 +118,26 @@
             <StackPanel Orientation="Horizontal">
               <Grid x:Name="EyeVisual" Width="33" Height="23" VerticalAlignment="Center">
                 <Grid.RenderTransform><TranslateTransform x:Name="EyeLook"/></Grid.RenderTransform>
-                <Grid.Effect><DropShadowEffect BlurRadius="11" ShadowDepth="0" Color="#B585FF" Opacity=".75"/></Grid.Effect>
+                <Grid.Effect><DropShadowEffect x:Name="EyeGlow" BlurRadius="11" ShadowDepth="0" Color="#B585FF" Opacity=".75"/></Grid.Effect>
                 <StackPanel x:Name="EyeOpen" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5">
                   <StackPanel.RenderTransform><ScaleTransform x:Name="Lid"/></StackPanel.RenderTransform>
-                  <Border Width="7.5" Height="13" CornerRadius="3.6" Background="#EBDDFF" Margin="0,0,5,0" RenderTransformOrigin=".5,.5">
+                  <Border Width="7.5" Height="13" CornerRadius="3.6" Background="{DynamicResource Accent}" Margin="0,0,5,0" RenderTransformOrigin=".5,.5">
                     <Border.RenderTransform><RotateTransform Angle="-5"/></Border.RenderTransform>
                   </Border>
-                  <Border Width="7.5" Height="13" CornerRadius="3.6" Background="#D9B9FF" RenderTransformOrigin=".5,.5">
+                  <Border Width="7.5" Height="13" CornerRadius="3.6" Background="{DynamicResource Accent}" RenderTransformOrigin=".5,.5">
                     <Border.RenderTransform><RotateTransform Angle="5"/></Border.RenderTransform>
                   </Border>
                 </StackPanel>
                 <Path x:Name="EyeHappy" Visibility="Collapsed" Data="M 5,14 Q 9,6 13,14 M 19,14 Q 23,6 27,14"
-                      Stroke="#E3C9FF" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                      Stroke="{DynamicResource Accent}" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
               </Grid>
               <StackPanel x:Name="VoiceWave" Width="33" Height="23" Orientation="Horizontal" Visibility="Collapsed"
                           VerticalAlignment="Center" AutomationProperties.Name="Microfone ativo">
-                <Border Width="3" Height="4" CornerRadius="2" Background="#C599FF" VerticalAlignment="Center" Margin="4,0,2,0"/>
-                <Border Width="3" Height="4" CornerRadius="2" Background="#D9B9FF" VerticalAlignment="Center" Margin="0,0,2,0"/>
-                <Border Width="3" Height="4" CornerRadius="2" Background="#EBDDFF" VerticalAlignment="Center" Margin="0,0,2,0"/>
-                <Border Width="3" Height="4" CornerRadius="2" Background="#D9B9FF" VerticalAlignment="Center" Margin="0,0,2,0"/>
-                <Border Width="3" Height="4" CornerRadius="2" Background="#C599FF" VerticalAlignment="Center"/>
+                <Border Width="3" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center" Margin="4,0,2,0"/>
+                <Border Width="3" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <Border Width="3" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <Border Width="3" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                <Border Width="3" Height="4" CornerRadius="2" Background="{DynamicResource Accent}" VerticalAlignment="Center"/>
               </StackPanel>
               <TextBlock x:Name="Summary" TextTrimming="CharacterEllipsis" MaxWidth="155" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="5,0,2,0"/>
             </StackPanel>
@@ -176,14 +177,14 @@
               <Button Grid.Column="2" Click="OpenWeek" Style="{StaticResource DashboardCard}" AutomationProperties.Name="Abrir resumo da semana">
                 <StackPanel>
                   <TextBlock Text="Semana" FontWeight="SemiBold" FontSize="13"/>
-                  <TextBlock x:Name="PreviewWeek" Text="—" FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0" Foreground="{StaticResource Accent}"/>
+                  <TextBlock x:Name="PreviewWeek" Text="—" FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0" Foreground="{DynamicResource Accent}"/>
                   <TextBlock Text="Solicitações aos agentes" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>
               </Button>
               <Button x:Name="AgentCardButton" Grid.Column="4" Click="OpenCodex" Style="{StaticResource DashboardCard}" AutomationProperties.Name="Abrir Codex">
                 <StackPanel>
                   <TextBlock x:Name="AgentCardTitle" Text="Codex" FontWeight="SemiBold" FontSize="13"/>
-                  <TextBlock x:Name="PreviewCodex" Text="Perguntar" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,2" Foreground="{StaticResource Accent}"/>
+                  <TextBlock x:Name="PreviewCodex" Text="Perguntar" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,2" Foreground="{DynamicResource Accent}"/>
                   <TextBlock Text="Conversa na ilha" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>
               </Button>
@@ -200,9 +201,9 @@
             <StackPanel>
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <Border Background="#342941" Width="43" Height="43" CornerRadius="8" HorizontalAlignment="Left">
+                <Border Background="{DynamicResource AccentSurface}" Width="43" Height="43" CornerRadius="8" HorizontalAlignment="Left">
                   <Grid>
-                    <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource Accent}"/>
+                    <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
                     <Border x:Name="AlbumTile" CornerRadius="8"/>
                   </Grid>
                 </Border>
@@ -219,7 +220,7 @@
                   <TextBlock Text="&#xE892;" FontSize="13" FontFamily="Segoe MDL2 Assets"/>
                 </Button>
                 <Button x:Name="Play" Click="ControlMusic" Tag="toggle" Style="{StaticResource TransportButton}" Width="41" Height="41"
-                        Background="#D9BCFD" ToolTip="Reproduzir" AutomationProperties.Name="Reproduzir">
+                        Background="{DynamicResource Accent}" ToolTip="Reproduzir" AutomationProperties.Name="Reproduzir">
                   <TextBlock x:Name="PlayIcon" Text="&#xE768;" Foreground="#251931" FontSize="16" FontFamily="Segoe MDL2 Assets"/>
                 </Button>
                 <Button x:Name="Next" Click="ControlMusic" Tag="next" Style="{StaticResource TransportButton}" Margin="12,0,0,0"
@@ -250,12 +251,12 @@
             </Border>
             <DockPanel Grid.Row="2" Margin="2,6,1,5" MinHeight="18">
               <Button x:Name="CodexReview" DockPanel.Dock="Right" Click="ReviewCodex" Content="Revisar" Visibility="Collapsed"
-                      Style="{StaticResource FlatButton}" Background="#3D2B52" Padding="7,2" Margin="6,0,0,0"/>
+                      Style="{StaticResource FlatButton}" Background="{DynamicResource AccentSurface}" Padding="7,2" Margin="6,0,0,0"/>
               <TextBlock x:Name="CodexStatus" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FontSize="11" VerticalAlignment="Center"/>
             </DockPanel>
             <Border Grid.Row="3" Background="#24232D" CornerRadius="14" Padding="5">
               <DockPanel>
-                <Button x:Name="CodexSend" DockPanel.Dock="Right" Click="SendCodex" Style="{StaticResource FlatButton}" Background="#D9BCFD" Padding="10,6"
+                <Button x:Name="CodexSend" DockPanel.Dock="Right" Click="SendCodex" Style="{StaticResource FlatButton}" Background="{DynamicResource Accent}" Padding="10,6"
                         VerticalAlignment="Bottom" ToolTip="Enviar mensagem" AutomationProperties.Name="Enviar mensagem" IsEnabled="False">
                   <TextBlock Text="&#xE724;" FontFamily="Segoe MDL2 Assets" Foreground="#24192F" FontSize="14"/>
                 </Button>
@@ -295,12 +296,12 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock x:Name="WeekCount" Text="—" Foreground="{StaticResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                  <TextBlock x:Name="WeekCount" Text="—" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
                   <TextBlock x:Name="WeekCountLabel" Text="solicitações" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
                 <Border Grid.Column="1" Width="1" Height="17" Background="#35313D"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock x:Name="WeekSessions" Text="—" Foreground="{StaticResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                  <TextBlock x:Name="WeekSessions" Text="—" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
                   <TextBlock x:Name="WeekSessionsLabel" Text="conversas" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
               </Grid>
@@ -311,9 +312,9 @@
                 <TextBlock x:Name="WeekProjectsEmpty" Visibility="Collapsed" Text="Sem atividade nesta semana." Foreground="{StaticResource Muted}" FontSize="11"/>
                 <ItemsControl x:Name="WeekProjects">
                   <ItemsControl.ItemTemplate><DataTemplate>
-                    <DockPanel Margin="0,3,0,2">
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Turns}" Foreground="{StaticResource Accent}" Margin="8,0,0,0" FontSize="11"/>
-                      <TextBlock Text="{Binding Project}" TextWrapping="Wrap" FontSize="11"/>
+                    <DockPanel Height="20">
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding Turns}" Foreground="{DynamicResource Accent}" Margin="8,0,0,0" FontSize="11" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Project}" ToolTip="{Binding Project}" TextTrimming="CharacterEllipsis" FontSize="11" VerticalAlignment="Center"/>
                     </DockPanel>
                   </DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -344,7 +345,7 @@
                   </DockPanel>
                   <Viewbox Height="24" Stretch="Fill"><Canvas Width="280" Height="46">
                     <Path Data="M 0,45 H 280 M 0,22 H 280" Stroke="#3D3649" StrokeThickness="1"/>
-                    <Polyline x:Name="CpuGraph" Stroke="#CAA7FF" StrokeThickness="2"/>
+                    <Polyline x:Name="CpuGraph" Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
                   </Canvas></Viewbox>
                 </StackPanel>
               </Border>

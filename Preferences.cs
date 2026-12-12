@@ -19,6 +19,8 @@ public sealed class Preferences
     public bool Weather { get; set; }
     public bool Spotify { get; set; } = true;
     public bool AlbumColors { get; set; } = true;
+    public int AutoCollapseSeconds { get; set; }
+    public string AccentTheme { get; set; } = "Roxo";
     public bool Motion { get; set; } = true;
     public bool HideWhenFullscreen { get; set; }
     public AgentProvider Agent { get; set; }

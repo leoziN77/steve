@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using SelectionChangedEventArgs = System.Windows.Controls.SelectionChangedEventArgs;
 
@@ -17,6 +18,11 @@ public partial class Portal : Window
     private readonly CancellationTokenSource lifetime = new();
     private bool loadingDisplays;
     private bool initialized;
+    private bool refreshingMicrophones;
+    private MicrophoneInput? microphoneTest;
+    private readonly DispatcherTimer microphoneTimer = new() { Interval = TimeSpan.FromMilliseconds(55) };
+    private DateTimeOffset microphoneTestEnds;
+    private float microphonePeak;
 
     private Preferences Options => island.Options;
 
@@ -35,6 +41,8 @@ public partial class Portal : Window
         Offset.Value = Math.Clamp(Options.Offset, 0, 72);
         AgentList.SelectedIndex = Options.Agent == AgentProvider.Claude ? 1 : 0;
         DictationOption.IsChecked = Options.Dictation;
+        DictationKeys.ItemsSource = new[] { "Ctrl esquerdo", "Ctrl direito", "Alt esquerdo", "Alt direito" };
+        DictationLanguages.ItemsSource = new[] { "Português", "English", "Español" };
         DictationKeys.SelectedIndex = Math.Clamp((int)Options.DictationShortcut, 0, 3);
         DictationLanguages.SelectedIndex = Options.DictationLanguage switch { "en" => 1, "es" => 2, _ => 0 };
         initialized = true;
@@ -46,6 +54,14 @@ public partial class Portal : Window
         RefreshStartup();
         RefreshAgentInstructions();
         RefreshDictation();
+        microphoneTimer.Tick += (_, _) => RefreshMicrophoneMeter();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible)
+                StopMicrophoneTest();
+            else if (Tabs.SelectedItem == DictationTab)
+                RefreshMicrophones();
+        };
         FloatingWindow.Configure(this);
     }
 
@@ -97,6 +113,103 @@ public partial class Portal : Window
     }
 
     internal void RefreshDictation() => DictationStatus.Text = island.DictationInfo;
+
+    private void ReloadMicrophones(object sender, RoutedEventArgs e) => RefreshMicrophones();
+
+    private void RefreshMicrophones()
+    {
+        StopMicrophoneTest();
+        refreshingMicrophones = true;
+        try
+        {
+            var options = MicrophoneInput.List().ToList();
+            var choice = options.FirstOrDefault(option => string.Equals(option.Id, Options.DictationMicrophone, StringComparison.OrdinalIgnoreCase));
+            if (choice is null)
+            {
+                choice = new MicrophoneChoice(Options.DictationMicrophone, "Microfone salvo desconectado");
+                options.Add(choice);
+            }
+            DictationMicrophones.ItemsSource = options;
+            DictationMicrophones.SelectedItem = choice;
+            MicrophoneStatus.Text = options.Count == 1 ? "O Windows não detectou um microfone ativo." : "";
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            MicrophoneStatus.Text = "Não foi possível listar os microfones. Confira as entradas de som do Windows.";
+        }
+        finally { refreshingMicrophones = false; }
+    }
+
+    private void SelectMicrophone(object sender, SelectionChangedEventArgs e)
+    {
+        if (!initialized || refreshingMicrophones || DictationMicrophones.SelectedItem is not MicrophoneChoice selected)
+            return;
+        StopMicrophoneTest();
+        Options.DictationMicrophone = selected.Id;
+        island.ApplyDictationSettings();
+        SaveOptions();
+    }
+
+    private void TestMicrophone(object sender, RoutedEventArgs e)
+    {
+        if (microphoneTest is not null)
+        {
+            StopMicrophoneTest();
+            MicrophoneStatus.Text = "Teste encerrado.";
+            return;
+        }
+
+        try
+        {
+            var input = new MicrophoneInput(Options.DictationMicrophone);
+            microphoneTest = input;
+            input.Ended += message => Dispatcher.BeginInvoke(() =>
+            {
+                if (!ReferenceEquals(microphoneTest, input))
+                    return;
+                StopMicrophoneTest();
+                MicrophoneStatus.Text = message;
+            });
+            input.Start();
+            microphonePeak = 0;
+            microphoneTestEnds = DateTimeOffset.Now.AddSeconds(6);
+            microphoneTimer.Start();
+            TestMicrophoneButton.Content = "Parar teste";
+            MicrophoneStatus.Text = $"Fale para verificar o nível · {input.Name}";
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            StopMicrophoneTest();
+            MicrophoneStatus.Text = ex is InvalidOperationException ? ex.Message :
+                "Não foi possível abrir o microfone. Confira o acesso de aplicativos da área de trabalho no Windows.";
+        }
+    }
+
+    private void RefreshMicrophoneMeter()
+    {
+        if (microphoneTest is not { } input)
+            return;
+        MicrophoneLevel.Value = input.Level;
+        microphonePeak = Math.Max(microphonePeak, input.Level);
+        if (DateTimeOffset.Now < microphoneTestEnds)
+            return;
+        StopMicrophoneTest();
+        MicrophoneStatus.Text = microphonePeak >= .05f ? "O nível de entrada respondeu neste microfone." :
+            "Nenhum sinal de voz detectado. Confira o volume ou tente outra entrada.";
+    }
+
+    private void StopMicrophoneTest()
+    {
+        microphoneTimer.Stop();
+        var input = microphoneTest;
+        microphoneTest = null;
+        input?.Dispose();
+        if (TestMicrophoneButton is not null)
+        {
+            TestMicrophoneButton.Content = "Testar microfone";
+            MicrophoneLevel.Value = 0;
+        }
+    }
 
     internal void RefreshDisplays()
     {
@@ -272,6 +385,13 @@ public partial class Portal : Window
 
     private void OnTabChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (initialized && ReferenceEquals(e.Source, Tabs))
+        {
+            if (Tabs.SelectedItem == DictationTab)
+                RefreshMicrophones();
+            else
+                StopMicrophoneTest();
+        }
         if (!initialized || !Options.Motion || !ReferenceEquals(e.Source, Tabs)
             || Tabs.Template.FindName("PART_SelectedContentHost", Tabs) is not FrameworkElement content)
             return;
@@ -298,6 +418,7 @@ public partial class Portal : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        StopMicrophoneTest();
         lifetime.Cancel();
         lifetime.Dispose();
         base.OnClosed(e);

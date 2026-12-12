@@ -25,6 +25,7 @@ public sealed class Preferences
     public bool Dictation { get; set; }
     public DictationKey DictationShortcut { get; set; }
     public string DictationLanguage { get; set; } = "pt";
+    public string? DictationMicrophone { get; set; }
     public string? CodexWorkspace { get; set; }
     public int Offset { get; set; } = 12;
     public City? City { get; set; }

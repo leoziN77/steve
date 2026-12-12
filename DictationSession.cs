@@ -1,46 +1,44 @@
-using System.Buffers.Binary;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using NAudio.Wave;
 using Whisper.net;
 
 namespace Steve;
 
 internal sealed class DictationSession : IDisposable
 {
-    private const int SampleRate = 16000;
     private const string ModelResource = "Steve.SpeechModel";
     private readonly CancellationTokenSource stopping = new();
-    private readonly WaveInEvent mic = new() { DeviceNumber = -1, WaveFormat = new WaveFormat(SampleRate, 16, 1), BufferMilliseconds = 60 };
+    private readonly MicrophoneInput mic;
     private readonly Channel<float[]> phrases = Channel.CreateBounded<float[]>(new BoundedChannelOptions(12)
     {
         SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest
     });
-    private readonly SpeechChunks chunks = new(SampleRate);
+    private readonly SpeechChunks chunks = new(MicrophoneInput.SampleRate);
     private readonly DictationTarget target;
     private readonly string language;
     private int disposed;
-    private float level;
 
     public static bool ModelAvailable => typeof(DictationSession).Assembly.GetManifestResourceInfo(ModelResource) is not null;
-    public float Level => Volatile.Read(ref level);
+    public float Level => mic.Level;
+    public string MicrophoneName => mic.Name;
     public bool IsTargetWindowActive => target.IsForeground;
     public event Action<string>? Ended;
 
-    public DictationSession(DictationTarget target, string language)
+    public DictationSession(DictationTarget target, string language, string? device)
     {
         this.target = target;
         this.language = language is "en" or "es" ? language : "pt";
-        mic.DataAvailable += OnAudio;
-        mic.RecordingStopped += OnRecordingStopped;
+        mic = new MicrophoneInput(device);
+        mic.Samples += OnAudio;
+        mic.Ended += Report;
     }
 
     public void Start()
     {
         if (!ModelAvailable)
             throw new InvalidOperationException("Use o executável dos Releases para ter o modelo local de ditado.");
-        mic.StartRecording();
+        mic.Start();
         _ = Task.Run(RecognizeAsync);
     }
 
@@ -91,26 +89,11 @@ internal sealed class DictationSession : IDisposable
         return WhisperFactory.FromBuffer(model);
     }
 
-    private void OnAudio(object? sender, WaveInEventArgs args)
+    private void OnAudio(float[] samples, float rms)
     {
-        if (Volatile.Read(ref disposed) != 0 || args.BytesRecorded < 2)
-            return;
-        var samples = new float[args.BytesRecorded / 2];
-        double power = 0;
-        for (var index = 0; index < samples.Length; index++)
-        {
-            var sample = BinaryPrimitives.ReadInt16LittleEndian(args.Buffer.AsSpan(index * 2, 2)) / 32768f;
-            samples[index] = sample;
-            power += sample * sample;
-        }
-        var rms = (float)Math.Sqrt(power / samples.Length);
-        Volatile.Write(ref level, Math.Clamp(rms * 9, 0, 1));
-        if (chunks.Push(samples, rms) is { } phrase)
+        if (Volatile.Read(ref disposed) == 0 && chunks.Push(samples, rms) is { } phrase)
             phrases.Writer.TryWrite(phrase);
     }
-
-    private void OnRecordingStopped(object? sender, StoppedEventArgs args) =>
-        Report(args.Exception is null ? "O microfone foi desconectado." : "O Windows interrompeu o acesso ao microfone.");
 
     private void Report(string message)
     {
@@ -123,8 +106,8 @@ internal sealed class DictationSession : IDisposable
         if (Interlocked.Exchange(ref disposed, 1) != 0)
             return;
         stopping.Cancel();
-        mic.DataAvailable -= OnAudio;
-        mic.RecordingStopped -= OnRecordingStopped;
+        mic.Samples -= OnAudio;
+        mic.Ended -= Report;
         mic.Dispose();
         phrases.Writer.TryComplete();
     }
@@ -137,10 +120,13 @@ internal sealed class SpeechChunks(int sampleRate)
     private int leadSamples;
     private int voiced;
     private int quiet;
+    private float noiseFloor = .0015f;
 
     public float[]? Push(float[] samples, float rms)
     {
-        var hasVoice = rms >= .011f;
+        var hasVoice = rms >= Math.Clamp(noiseFloor * 2.8f, .0035f, .018f);
+        if (speech.Count == 0 && !hasVoice)
+            noiseFloor += (rms - noiseFloor) * .06f;
         if (speech.Count == 0)
         {
             leadIn.Enqueue(samples);
@@ -167,10 +153,10 @@ internal sealed class SpeechChunks(int sampleRate)
         }
         else
             quiet += samples.Length;
-        if (quiet < sampleRate * .56 && speech.Count < sampleRate * 8)
+        if (quiet < sampleRate * .42 && speech.Count < sampleRate * 5)
             return null;
 
-        var phrase = voiced >= sampleRate * .24 ? speech.ToArray() : null;
+        var phrase = voiced >= sampleRate * .18 ? speech.ToArray() : null;
         speech.Clear();
         voiced = quiet = 0;
         return phrase;

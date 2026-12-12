@@ -33,12 +33,13 @@ A escolha de agente vale para a próxima conversa. Para trocar durante uma sess�
 ## Ditado por voz
 
 1. Em **Configurações → Ditado**, ative **Ativar o atalho de ditado**.
-2. Escolha **Ctrl esquerdo**, **Ctrl direito**, **Alt esquerdo** ou **Alt direito**, e o idioma. Português vem selecionado.
-3. Clique no campo em que quer escrever, por exemplo no WhatsApp Web, e toque na tecla sozinha. Combinações como Ctrl+C continuam disponíveis.
-4. Fale. A ilha recolhe e mostra ondas que reagem à voz. O texto entra por trechos conforme as frases são reconhecidas. Se o campo estiver dentro da própria ilha, ela fica aberta para manter o foco.
-5. Pressione **Esc** ou toque no atalho de novo para parar. O trecho em processamento é cancelado, e o texto já inserido fica no campo para você revisar.
+2. Escolha **Ctrl esquerdo**, **Ctrl direito**, **Alt esquerdo** ou **Alt direito** (AltGr), e o idioma. Português vem selecionado.
+3. Em **Microfone de entrada**, escolha um dispositivo ou mantenha **Padrão do Windows**. Clique em **Testar microfone** e fale para conferir o nível. Use **↻** para detectar dispositivos recém-conectados.
+4. Clique no campo em que quer escrever, por exemplo no Codex ou no WhatsApp Web, e toque na tecla sozinha. Combinações como Ctrl+C continuam disponíveis.
+5. Fale. A ilha recolhe e mostra ondas que reagem à voz. O texto entra por trechos conforme as frases são reconhecidas. Se o campo estiver dentro da própria ilha, ela fica aberta para manter o foco.
+6. Pressione **Esc** ou toque no atalho de novo para parar. O trecho em processamento é cancelado, e o texto já inserido fica no campo para você revisar.
 
-A Steve usa o microfone padrão do Windows. Para trocar de dispositivo, vá a **Configurações do Windows → Sistema → Som → Entrada**. O ditado precisa de acesso ao microfone para aplicativos da área de trabalho. O Whisper processa a voz no seu PC, sem gravar arquivos de áudio ou enviá-los a um servidor. O ditado usa o campo editável em foco, exclui campos marcados como senha e insere texto sem pressionar Enter. Em aplicativos que usam Alt para focar o menu, escolha um dos atalhos Ctrl.
+O teste do microfone mede apenas o nível de entrada. Quando o microfone escolhido é desconectado, selecione outra entrada na Steve. O ditado precisa de acesso ao microfone para aplicativos da área de trabalho. O Whisper processa a voz no seu PC, sem gravar arquivos de áudio ou enviá-los a um servidor. O texto é digitado no campo editável em foco, com campos marcados como senha excluídos. A Steve não pressiona Enter.
 
 ## Pela ilha
 

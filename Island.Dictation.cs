@@ -6,6 +6,7 @@ namespace Steve;
 
 public partial class Island
 {
+    private const string VoiceInfo = "O áudio fica no PC. O microfone é usado durante o ditado ou o teste.";
     private readonly DispatcherTimer voiceMeter = new() { Interval = TimeSpan.FromMilliseconds(55) };
     private DictationShortcut? dictationShortcut;
     private DictationSession? speech;
@@ -14,7 +15,7 @@ public partial class Island
     private int waveformFrame;
     private DateTimeOffset voiceNoticeUntil;
     private string voiceNotice = "";
-    internal string DictationInfo { get; private set; } = "O áudio fica no PC e só é captado durante o ditado.";
+    internal string DictationInfo { get; private set; } = VoiceInfo;
 
     private void InitializeDictation()
     {
@@ -49,10 +50,17 @@ public partial class Island
         voiceActive = dictationShortcut.Active = true;
         try
         {
+            var window = DictationTarget.ForegroundWindow;
             var target = await Task.Run(DictationTarget.Capture).WaitAsync(TimeSpan.FromSeconds(2));
+            if (target is null && version == voiceVersion && window == DictationTarget.ForegroundWindow)
+            {
+                await Task.Delay(100);
+                if (window == DictationTarget.ForegroundWindow)
+                    target = await Task.Run(DictationTarget.Capture).WaitAsync(TimeSpan.FromSeconds(2));
+            }
             if (version != voiceVersion)
                 return;
-            if (target is null)
+            if (target is null || target.Window != window)
             {
                 StopDictation();
                 ReportVoice("Clique em um campo de texto editável e toque no atalho novamente.", "Selecione um campo");
@@ -64,7 +72,7 @@ public partial class Island
             UpdateFullscreen();
             EyeVisual.Visibility = Visibility.Collapsed;
             VoiceWave.Visibility = Visibility.Visible;
-            var session = new DictationSession(target, Options.DictationLanguage);
+            var session = new DictationSession(target, Options.DictationLanguage, Options.DictationMicrophone);
             speech = session;
             session.Ended += error => Dispatcher.BeginInvoke(() =>
             {
@@ -75,7 +83,7 @@ public partial class Island
             });
             session.Start();
             voiceMeter.Start();
-            DictationInfo = "Ouvindo pelo microfone padrão do Windows. Use Esc para parar.";
+            DictationInfo = $"Ouvindo · {session.MicrophoneName}. Use Esc para parar.";
             portal?.RefreshDictation();
             RefreshLabels();
             ResizeIsland(animate: true);
@@ -85,7 +93,7 @@ public partial class Island
             if (version != voiceVersion)
                 return;
             StopDictation();
-            ReportVoice("Não foi possível iniciar o ditado. Confira o microfone padrão e as permissões do Windows.", "Ditado indisponível");
+            ReportVoice(ex is InvalidOperationException ? ex.Message : "Confira o microfone selecionado e o acesso ao microfone no Windows.", "Ditado indisponível");
         }
     }
 
@@ -101,7 +109,7 @@ public partial class Island
         session?.Dispose();
         EyeVisual.Visibility = Visibility.Visible;
         VoiceWave.Visibility = Visibility.Collapsed;
-        DictationInfo = "O áudio fica no PC e só é captado durante o ditado.";
+        DictationInfo = VoiceInfo;
         portal?.RefreshDictation();
         RefreshLabels();
         ResizeIsland(animate: true);

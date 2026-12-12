@@ -17,6 +17,7 @@ internal sealed class DictationShortcut : IDisposable
     private bool armed;
     private bool pressed;
     private bool escaping;
+    private bool altGrControl;
     public bool Active { get; set; }
 
     public DictationShortcut(Dispatcher dispatcher, Action toggle, Action cancel)
@@ -30,7 +31,7 @@ internal sealed class DictationShortcut : IDisposable
     public void Set(bool enabled, DictationKey shortcut)
     {
         key = shortcut switch { DictationKey.RightCtrl => 0xA3, DictationKey.LeftAlt => 0xA4, DictationKey.RightAlt => 0xA5, _ => 0xA2 };
-        armed = pressed = false;
+        armed = pressed = altGrControl = false;
         if (!enabled)
         {
             Dispose();
@@ -49,12 +50,19 @@ internal sealed class DictationShortcut : IDisposable
         if (code >= 0)
         {
             var input = Marshal.PtrToStructure<KeyboardEvent>(data);
+            var msg = message.ToInt32();
+            var down = msg is 0x100 or 0x104;
+            var up = msg is 0x101 or 0x105;
+            if (input.Key == 0xA2 && input.ScanCode == 0x21D)
+            {
+                // Windows reports a synthesized left Ctrl as part of a physical AltGr tap.
+                altGrControl = down;
+                return CallNextHookEx(handle, code, message, data);
+            }
             if ((input.Flags & 0x10) == 0)
             {
-                var msg = message.ToInt32();
-                var down = msg is 0x100 or 0x104;
-                var up = msg is 0x101 or 0x105;
-                if (input.Key == 0x1B && ((Active && down) || escaping))
+                var virtualKey = NormalizeModifier(input.Key, input.ScanCode, input.Flags);
+                if (virtualKey == 0x1B && ((Active && down) || escaping))
                 {
                     if (!escaping && down)
                         dispatcher.BeginInvoke(cancel, DispatcherPriority.Input);
@@ -62,12 +70,14 @@ internal sealed class DictationShortcut : IDisposable
                     return new IntPtr(1);
                 }
 
-                if (input.Key == key)
+                if (virtualKey == key)
                 {
                     if (down && !pressed)
                     {
                         pressed = true;
                         armed = !OtherModifierHeld();
+                        if (armed && key is 0xA4 or 0xA5)
+                            dispatcher.BeginInvoke(PreserveAltFocus, DispatcherPriority.Input);
                     }
                     else if (up)
                     {
@@ -83,8 +93,21 @@ internal sealed class DictationShortcut : IDisposable
         return CallNextHookEx(handle, code, message, data);
     }
 
+    internal static uint NormalizeModifier(uint virtualKey, uint scanCode, uint flags) => virtualKey switch
+    {
+        0x11 when (scanCode & 0xFF) == 0x1D => (flags & 1) != 0 ? 0xA3u : 0xA2u,
+        0x12 when (scanCode & 0xFF) == 0x38 => (flags & 1) != 0 ? 0xA5u : 0xA4u,
+        _ => virtualKey
+    };
+
+    private void PreserveAltFocus()
+    {
+        if (armed && pressed && IsDown((int)key))
+            DictationTarget.MaskAltMenu();
+    }
+
     private bool OtherModifierHeld() =>
-        (key != 0xA2 && key != 0xA5 && IsDown(0xA2)) || (key != 0xA3 && IsDown(0xA3)) ||
+        (key != 0xA2 && !(key == 0xA5 && altGrControl) && IsDown(0xA2)) || (key != 0xA3 && IsDown(0xA3)) ||
         (key != 0xA4 && IsDown(0xA4)) || (key != 0xA5 && IsDown(0xA5)) ||
         IsDown(0x10) || IsDown(0x5B) || IsDown(0x5C);
 
@@ -97,7 +120,7 @@ internal sealed class DictationShortcut : IDisposable
             UnhookWindowsHookEx(handle);
             handle = IntPtr.Zero;
         }
-        Active = armed = pressed = escaping = false;
+        Active = armed = pressed = escaping = altGrControl = false;
     }
 
     private delegate IntPtr HookProcedure(int code, IntPtr message, IntPtr data);
@@ -125,6 +148,7 @@ internal sealed class DictationShortcut : IDisposable
 internal sealed record DictationTarget(IntPtr Window, int[] RuntimeId)
 {
     public bool IsForeground => Window == GetForegroundWindow();
+    public static IntPtr ForegroundWindow => GetForegroundWindow();
 
     public static DictationTarget? Capture()
     {
@@ -134,27 +158,33 @@ internal sealed record DictationTarget(IntPtr Window, int[] RuntimeId)
         try
         {
             var focused = AutomationElement.FocusedElement;
-            var id = EditableId(focused, window, out var inWindow);
-            if (!inWindow)
+            var id = EditableId(focused, window, out var blocked);
+            if (id is null && !blocked)
             {
                 var root = AutomationElement.FromHandle(window);
-                focused = root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.HasKeyboardFocusProperty, true));
-                id = EditableId(focused, window, out inWindow);
+                foreach (AutomationElement candidate in root.FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.HasKeyboardFocusProperty, true)))
+                {
+                    id = EditableId(candidate, window, out blocked);
+                    if (id is not null || blocked)
+                        break;
+                }
             }
-            return inWindow && id is { Length: > 0 } && window == GetForegroundWindow() ? new(window, id) : null;
+            return !blocked && id is { Length: > 0 } && window == GetForegroundWindow() ? new(window, id) : null;
         }
         catch (Exception ex) when (ex is ElementNotAvailableException or InvalidOperationException or COMException) { return null; }
     }
 
-    private static int[]? EditableId(AutomationElement? focused, IntPtr window, out bool inWindow)
+    private static int[]? EditableId(AutomationElement? focused, IntPtr window, out bool blocked)
     {
-        inWindow = false;
-        if (focused is null || !focused.Current.IsEnabled || !focused.Current.HasKeyboardFocus)
+        blocked = false;
+        if (focused is null || !focused.Current.IsEnabled)
             return null;
 
         // A provider can focus a read-only document peer inside the editable control.
         int[]? id = null;
         var password = false;
+        var inWindow = false;
         var field = focused;
         for (var depth = 0; field is not null && depth < 32; depth++, field = TreeWalker.RawViewWalker.GetParent(field))
         {
@@ -162,19 +192,25 @@ internal sealed record DictationTarget(IntPtr Window, int[] RuntimeId)
             password |= current.IsPassword;
             if (!password && id is null && current.IsEnabled && IsEditable(field))
                 id = field.GetRuntimeId();
-            if ((IntPtr)current.NativeWindowHandle == window)
-            {
+            var handle = (IntPtr)current.NativeWindowHandle;
+            if (handle == window)
+                return MarkEditable(id, password, out blocked);
+            if (handle != IntPtr.Zero && GetAncestor(handle, 2) == window)
                 inWindow = true;
-                return password ? null : id;
-            }
         }
-        return null;
+        return inWindow ? MarkEditable(id, password, out blocked) : null;
+    }
+
+    private static int[]? MarkEditable(int[]? id, bool password, out bool blocked)
+    {
+        blocked = password;
+        return password ? null : id;
     }
 
     private static bool IsEditable(AutomationElement field)
     {
         var kind = field.Current.ControlType;
-        if (kind != ControlType.Document && kind != ControlType.Edit)
+        if (kind != ControlType.Document && kind != ControlType.Edit && kind != ControlType.Group && kind != ControlType.Custom)
             return false;
         var hasValue = field.TryGetCurrentPattern(ValuePattern.Pattern, out var pattern) && pattern is ValuePattern;
         if (pattern is ValuePattern value && !value.Current.IsReadOnly)
@@ -183,6 +219,17 @@ internal sealed record DictationTarget(IntPtr Window, int[] RuntimeId)
             text.DocumentRange.GetAttributeValue(TextPattern.IsReadOnlyAttribute) is bool readOnly)
             return !readOnly;
         return !hasValue && kind == ControlType.Edit;
+    }
+
+    internal static void MaskAltMenu()
+    {
+        // An unassigned virtual key keeps a bare Alt tap from activating the window menu.
+        Input[] mask =
+        [
+            new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = 0xE8 } } },
+            new Input { Type = 1, Data = new InputData { Keyboard = new KeyboardInput { VirtualKey = 0xE8, Flags = 2 } } }
+        ];
+        SendInput((uint)mask.Length, mask, Marshal.SizeOf<Input>());
     }
 
     public bool TryWrite(string text, CancellationToken cancellation)
@@ -216,6 +263,8 @@ internal sealed record DictationTarget(IntPtr Window, int[] RuntimeId)
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr window, uint flags);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, [In] Input[] inputs, int elementSize);
 }

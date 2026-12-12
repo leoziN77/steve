@@ -1,0 +1,305 @@
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using SelectionChangedEventArgs = System.Windows.Controls.SelectionChangedEventArgs;
+
+namespace Steve;
+
+public partial class Portal : Window
+{
+    private readonly Island island;
+    private readonly CancellationTokenSource lifetime = new();
+    private bool loadingDisplays;
+    private bool initialized;
+
+    private Preferences Options => island.Options;
+
+    internal Portal(Island island)
+    {
+        this.island = island;
+        InitializeComponent();
+        ClockOption.IsChecked = Options.Clock;
+        DateOption.IsChecked = Options.Date;
+        WeatherOption.IsChecked = Options.Weather;
+        MotionOption.IsChecked = Options.Motion;
+        FullscreenOption.IsChecked = Options.HideWhenFullscreen;
+        SpotifyOption.IsChecked = Options.Spotify;
+        AlbumOption.IsChecked = Options.AlbumColors;
+        AlbumOption.IsEnabled = Options.Spotify;
+        Offset.Value = Math.Clamp(Options.Offset, 0, 72);
+        AgentList.SelectedIndex = Options.Agent == AgentProvider.Claude ? 1 : 0;
+        DictationOption.IsChecked = Options.Dictation;
+        DictationKeys.SelectedIndex = Math.Clamp((int)Options.DictationShortcut, 0, 3);
+        DictationLanguages.SelectedIndex = Options.DictationLanguage switch { "en" => 1, "es" => 2, _ => 0 };
+        initialized = true;
+        RefreshDisplays();
+        RefreshCity();
+        RefreshSpotify();
+        RefreshWeather();
+        OffsetLabel.Text = $"Distância do topo · {Offset.Value:0}";
+        RefreshStartup();
+        RefreshAgentInstructions();
+        RefreshDictation();
+        FloatingWindow.Configure(this);
+    }
+
+    private void SelectAgent(object sender, SelectionChangedEventArgs e)
+    {
+        if (!initialized || AgentList.SelectedIndex < 0)
+            return;
+        Options.Agent = AgentList.SelectedIndex == 1 ? AgentProvider.Claude : AgentProvider.Codex;
+        island.RefreshAgentSelection();
+        AgentCheckStatus.Text = "";
+        RefreshAgentInstructions();
+        SaveOptions();
+    }
+
+    private void RefreshAgentInstructions() => AgentInstructions.Text = Options.Agent == AgentProvider.Claude
+        ? "Configure a Claude Console ou um provedor compatível no Claude Code CLI. A escolha vale para a próxima conversa."
+        : "Faça login no terminal com codex login. A escolha vale para a próxima conversa.";
+
+    private async void CheckAgent(object sender, RoutedEventArgs e)
+    {
+        var provider = Options.Agent;
+        CheckAgentButton.IsEnabled = false;
+        AgentCheckStatus.Text = $"Verificando {AgentCli.Name(provider)}…";
+        try
+        {
+            var ready = await AgentCli.IsSignedInAsync(provider, lifetime.Token);
+            if (Options.Agent == provider)
+                AgentCheckStatus.Text = ready ? $"{AgentCli.Name(provider)} pronto para usar na ilha."
+                    : provider == AgentProvider.Claude ? "Configure o acesso por API ou provedor no Claude Code CLI." : "Faça login com codex login.";
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            if (Options.Agent == provider)
+                AgentCheckStatus.Text = ex.Message;
+        }
+        finally { CheckAgentButton.IsEnabled = true; }
+    }
+
+    private void SetDictation(object sender, RoutedEventArgs e)
+    {
+        if (!initialized)
+            return;
+        Options.Dictation = DictationOption.IsChecked == true;
+        Options.DictationShortcut = (DictationKey)Math.Clamp(DictationKeys.SelectedIndex, 0, 3);
+        Options.DictationLanguage = DictationLanguages.SelectedIndex switch { 1 => "en", 2 => "es", _ => "pt" };
+        island.ApplyDictationSettings();
+        SaveOptions();
+    }
+
+    internal void RefreshDictation() => DictationStatus.Text = island.DictationInfo;
+
+    internal void RefreshDisplays()
+    {
+        loadingDisplays = true;
+        try
+        {
+            var available = Monitors.All();
+            DisplayList.ItemsSource = available;
+            var actual = Monitors.Selected(Options.Monitor);
+            DisplayList.SelectedItem = available.FirstOrDefault(display => display.Screen.DeviceName == actual.DeviceName);
+            DisplayStatus.Text = Options.Monitor is not null && Options.Monitor != actual.DeviceName
+                ? "Monitor salvo desconectado. A ilha está no principal até ele voltar."
+                : available.Length == 1 ? "O Windows detectou um monitor." : $"O Windows detectou {available.Length} monitores.";
+        }
+        finally { loadingDisplays = false; }
+    }
+
+    private void DisplaySelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (loadingDisplays || DisplayList.SelectedItem is not Display display)
+            return;
+        Options.Monitor = display.Screen.DeviceName;
+        SaveOptions();
+        RefreshDisplays();
+    }
+
+    private void AdjustOffset(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!initialized)
+            return;
+        Options.Offset = (int)e.NewValue;
+        OffsetLabel.Text = $"Distância do topo · {Options.Offset}";
+        SaveOptions();
+    }
+
+    private void ChangeOptions(object sender, RoutedEventArgs e)
+    {
+        Options.Clock = ClockOption.IsChecked == true;
+        Options.Date = DateOption.IsChecked == true;
+        Options.Weather = WeatherOption.IsChecked == true;
+        Options.Motion = MotionOption.IsChecked == true;
+        Options.HideWhenFullscreen = FullscreenOption.IsChecked == true;
+        Options.Spotify = SpotifyOption.IsChecked == true;
+        Options.AlbumColors = AlbumOption.IsChecked == true;
+        AlbumOption.IsEnabled = Options.Spotify;
+        SaveOptions();
+    }
+
+    private void RefreshStartup()
+    {
+        try { StartupOption.IsChecked = WindowsStartup.Enabled(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            StartupOption.IsEnabled = false;
+            StartupStatus.Text = "O Windows não disponibilizou a configuração de inicialização.";
+        }
+    }
+
+    private void ToggleStartup(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var enabled = StartupOption.IsChecked == true;
+            WindowsStartup.SetEnabled(enabled);
+            StartupStatus.Text = enabled ? "A ilha vai abrir recolhida quando você entrar no Windows."
+                : "A Steve vai abrir quando você iniciar o aplicativo.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            RefreshStartup();
+            StartupStatus.Text = ex.Message;
+        }
+    }
+
+    private void SaveOptions()
+    {
+        island.ApplyOptions();
+        try { Options.Save(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Windows.MessageBox.Show(this, "O Windows impediu que a Steve salvasse as configurações. Elas valem até fechar o aplicativo.",
+                "Configurações da Steve", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    internal void RefreshSpotify() => SpotifyStatus.Text = island.SpotifyInfo;
+    internal void RefreshWeather()
+    {
+        WeatherDetails.Text = island.WeatherInfo;
+        WeatherDetails.Visibility = island.WeatherInfo.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshCity()
+    {
+        CitySetting.Text = Options.City is { } city ? $"Cidade · {city}" : "Busque sua cidade para ver a temperatura e usar o fuso local.";
+        ClearCity.IsEnabled = Options.City is not null;
+    }
+
+    private void RemoveCity(object sender, RoutedEventArgs e)
+    {
+        Options.City = null;
+        CityQuery.Clear();
+        CityResults.ItemsSource = null;
+        CityStatus.Text = "";
+        SaveOptions();
+        RefreshCity();
+    }
+
+    private async void SearchCity(object sender, RoutedEventArgs e) => await SearchAsync();
+
+    private async void CityKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+        e.Handled = true;
+        await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        if (!SearchButton.IsEnabled)
+            return;
+        var query = CityQuery.Text.Trim();
+        if (query.Length < 2)
+        {
+            CityStatus.Text = "Digite pelo menos duas letras.";
+            return;
+        }
+        SearchButton.IsEnabled = false;
+        CityResults.ItemsSource = null;
+        CityStatus.Text = "Buscando no Open-Meteo…";
+        try
+        {
+            var results = await WeatherService.SearchAsync(query, lifetime.Token);
+            CityStatus.Text = results.Length == 0 ? "Nenhuma cidade encontrada." : "Selecione sua cidade.";
+            CityResults.ItemsSource = results;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            CityStatus.Text = "A consulta ao Open-Meteo falhou. Tente novamente.";
+        }
+        finally { SearchButton.IsEnabled = true; }
+    }
+
+    private void CitySelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (CityResults.SelectedItem is not City city)
+            return;
+        Options.City = city;
+        CityResults.ItemsSource = null;
+        CityStatus.Text = "";
+        SaveOptions();
+        RefreshCity();
+    }
+
+    private void DragHeader(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed)
+            DragMove();
+    }
+
+    internal void AnimateOpen(bool motion)
+    {
+        if (!motion)
+            return;
+        BeginAnimation(OpacityProperty, new DoubleAnimation(.2, 1, TimeSpan.FromMilliseconds(190)) { FillBehavior = FillBehavior.Stop });
+        PortalOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(260))
+        {
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
+    }
+
+    private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!initialized || !Options.Motion || !ReferenceEquals(e.Source, Tabs)
+            || Tabs.Template.FindName("PART_SelectedContentHost", Tabs) is not FrameworkElement content)
+            return;
+
+        var slide = content.RenderTransform as TranslateTransform ?? new TranslateTransform();
+        content.RenderTransform = slide;
+        slide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(210))
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
+        content.BeginAnimation(OpacityProperty, new DoubleAnimation(.25, 1, TimeSpan.FromMilliseconds(165)) { FillBehavior = FillBehavior.Stop });
+    }
+
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+            Hide();
+    }
+
+    private void ClosePortal(object sender, RoutedEventArgs e) => Close();
+    private void MinimizePortal(object sender, RoutedEventArgs e) => Hide();
+    private void QuitSteve(object sender, RoutedEventArgs e) => island.Close();
+
+    protected override void OnClosed(EventArgs e)
+    {
+        lifetime.Cancel();
+        lifetime.Dispose();
+        base.OnClosed(e);
+    }
+}

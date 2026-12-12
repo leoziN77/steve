@@ -158,7 +158,7 @@
             <Path Data="M 7,1 L 2,6 L 7,11" Style="{StaticResource Chevron}"/>
           </Button>
           <Button x:Name="ShowDashboardButton" Grid.Column="2" Click="ShowDashboard" Visibility="Collapsed" Style="{StaticResource FlatButton}" Padding="8,4"
-                  Height="29" VerticalAlignment="Center" ToolTip="In&#237;cio" AutomationProperties.Name="Mostrar os cartÃµes">
+                  Height="29" VerticalAlignment="Center" ToolTip="In&#237;cio" AutomationProperties.Name="Mostrar os cartões">
             <Path Data="M 0,0 H 4 V 4 H 0 Z M 7,0 H 11 V 4 H 7 Z M 0,7 H 4 V 11 H 0 Z M 7,7 H 11 V 11 H 7 Z"
                   Stroke="{StaticResource Muted}" StrokeThickness="1.1" StrokeLineJoin="Round"/>
           </Button>
@@ -167,7 +167,7 @@
             <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Muted}"/>
           </Button>
           <Button x:Name="SettingsButton" Grid.Column="3" Click="OpenSettings" Visibility="Collapsed" Style="{StaticResource FlatButton}" Padding="9,4"
-                  Height="29" VerticalAlignment="Center" ToolTip="Configura&#231;&#227;o" AutomationProperties.Name="ConfiguraÃ§Ãµes">
+                  Height="29" VerticalAlignment="Center" ToolTip="Configura&#231;&#227;o" AutomationProperties.Name="Configurações">
             <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Muted}"/>
           </Button>
         </Grid>
@@ -179,17 +179,17 @@
               <Button Click="OpenSystem" Style="{StaticResource DashboardCard}" AutomationProperties.Name="Abrir Sistema">
                 <StackPanel>
                   <TextBlock Text="Sistema" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
-                  <DockPanel><TextBlock x:Name="PreviewCpu" DockPanel.Dock="Right" Text="â€”"/><TextBlock Text="CPU" Foreground="{StaticResource Muted}"/></DockPanel>
+                  <DockPanel><TextBlock x:Name="PreviewCpu" DockPanel.Dock="Right" Text="—"/><TextBlock Text="CPU" Foreground="{StaticResource Muted}"/></DockPanel>
                   <ProgressBar x:Name="PreviewCpuMeter" Style="{StaticResource Meter}" Maximum="100" AutomationProperties.Name="Uso da CPU"/>
-                  <DockPanel Margin="0,6,0,0"><TextBlock x:Name="PreviewRam" DockPanel.Dock="Right" Text="â€”"/><TextBlock Text="RAM" Foreground="{StaticResource Muted}"/></DockPanel>
+                  <DockPanel Margin="0,6,0,0"><TextBlock x:Name="PreviewRam" DockPanel.Dock="Right" Text="—"/><TextBlock Text="RAM" Foreground="{StaticResource Muted}"/></DockPanel>
                   <ProgressBar x:Name="PreviewRamMeter" Style="{StaticResource Meter}" Maximum="100" Foreground="#93D7C5" AutomationProperties.Name="Uso da RAM"/>
                 </StackPanel>
               </Button>
               <Button Grid.Column="2" Click="OpenWeek" Style="{StaticResource DashboardCard}" AutomationProperties.Name="Abrir resumo da semana">
                 <StackPanel>
                   <TextBlock Text="Semana" FontWeight="SemiBold" FontSize="13"/>
-                  <TextBlock x:Name="PreviewWeek" Text="â€”" FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0" Foreground="{DynamicResource Accent}"/>
-                  <TextBlock Text="SolicitaÃ§Ãµes aos agentes" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="PreviewWeek" Text="—" FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0" Foreground="{DynamicResource Accent}"/>
+                  <TextBlock Text="Solicitações aos agentes" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>
               </Button>
               <Button x:Name="AgentCardButton" Grid.Column="4" Click="OpenCodex" Style="{StaticResource DashboardCard}" AutomationProperties.Name="Abrir Codex">
@@ -235,7 +235,7 @@
                   <TextBlock x:Name="PlayIcon" Text="&#xE768;" Foreground="#251931" FontSize="16" FontFamily="Segoe MDL2 Assets"/>
                 </Button>
                 <Button x:Name="Next" Click="ControlMusic" Tag="next" Style="{StaticResource TransportButton}" Margin="12,0,0,0"
-                        ToolTip="PrÃ³xima faixa" AutomationProperties.Name="PrÃ³xima faixa">
+                        ToolTip="Próxima faixa" AutomationProperties.Name="Próxima faixa">
                   <TextBlock Text="&#xE893;" FontSize="13" FontFamily="Segoe MDL2 Assets"/>
                 </Button>
               </StackPanel>
@@ -252,7 +252,7 @@
             </DockPanel>
             <Border Grid.Row="1" Background="#18181F" BorderBrush="#2C2C36" BorderThickness="1" CornerRadius="15" Padding="10">
               <Grid>
-                <TextBlock x:Name="CodexEmpty" Text="Escreva uma pergunta para comeÃ§ar." Foreground="{StaticResource Muted}" Margin="4"
+                <TextBlock x:Name="CodexEmpty" Text="Escreva uma pergunta para começar." Foreground="{StaticResource Muted}" Margin="4"
                            VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False"/>
                 <TextBox x:Name="CodexOutput" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
                          VerticalContentAlignment="Top" AutomationProperties.Name="Conversa do Codex" Padding="4" Background="Transparent"
@@ -275,7 +275,7 @@
                   <TextBox x:Name="CodexPrompt" AutomationProperties.Name="Mensagem para o Codex" PreviewKeyDown="CodexKeyDown" TextChanged="OnPromptChanged"
                            MaxLength="30000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="29" MaxHeight="65" VerticalScrollBarVisibility="Auto"
                            Background="Transparent" BorderThickness="0" Padding="7,3,8,3" FontSize="13"/>
-                  <TextBlock x:Name="CodexPromptCue" Text="Pergunte ao Codexâ€¦" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
+                  <TextBlock x:Name="CodexPromptCue" Text="Pergunte ao Codex…" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
                 </Grid>
               </DockPanel>
             </Border>
@@ -287,10 +287,10 @@
                         ToolTip="Semana anterior" AutomationProperties.Name="Semana anterior">
                   <Path Data="M 7,1 L 2,6 L 7,11" Style="{StaticResource Chevron}"/>
                 </Button>
-                <TextBlock x:Name="WeekPeriod" Text="â€”" MinWidth="85" TextAlignment="Center" VerticalAlignment="Center"
+                <TextBlock x:Name="WeekPeriod" Text="—" MinWidth="85" TextAlignment="Center" VerticalAlignment="Center"
                            FontSize="11" Foreground="{StaticResource Muted}" Margin="5,0"/>
                 <Button x:Name="NextWeek" Click="ChangeWeek" Tag="1" Style="{StaticResource WeekArrow}" IsEnabled="False"
-                        ToolTip="PrÃ³xima semana" AutomationProperties.Name="PrÃ³xima semana">
+                        ToolTip="Próxima semana" AutomationProperties.Name="Próxima semana">
                   <Path Data="M 2,1 L 7,6 L 2,11" Style="{StaticResource Chevron}"/>
                 </Button>
               </StackPanel>
@@ -307,12 +307,12 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock x:Name="WeekCount" Text="â€”" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                  <TextBlock x:Name="WeekCountLabel" Text="solicitaÃ§Ãµes" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="11"/>
+                  <TextBlock x:Name="WeekCount" Text="—" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                  <TextBlock x:Name="WeekCountLabel" Text="solicitações" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
                 <Border Grid.Column="1" Width="1" Height="17" Background="#35313D"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock x:Name="WeekSessions" Text="â€”" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                  <TextBlock x:Name="WeekSessions" Text="—" Foreground="{DynamicResource Accent}" FontSize="19" FontWeight="SemiBold" Margin="0,0,6,0"/>
                   <TextBlock x:Name="WeekSessionsLabel" Text="conversas" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
               </Grid>
@@ -351,7 +351,7 @@
               <Border Style="{StaticResource CompactTile}">
                 <StackPanel>
                   <DockPanel Margin="0,0,0,5">
-                    <TextBlock x:Name="CpuValue" Text="â€”" DockPanel.Dock="Right" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CpuValue" Text="—" DockPanel.Dock="Right" FontSize="16" FontWeight="SemiBold"/>
                     <TextBlock Text="CPU" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="12"/>
                   </DockPanel>
                   <Viewbox Height="24" Stretch="Fill"><Canvas Width="280" Height="46">
@@ -363,7 +363,7 @@
               <Border Grid.Column="2" Style="{StaticResource CompactTile}">
                 <StackPanel>
                   <DockPanel Margin="0,0,0,5">
-                    <TextBlock x:Name="MemoryValue" Text="â€”" DockPanel.Dock="Right" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="MemoryValue" Text="—" DockPanel.Dock="Right" FontSize="16" FontWeight="SemiBold"/>
                     <TextBlock x:Name="MemoryDetail" Text="RAM" Foreground="{StaticResource Muted}" Margin="0,0,7,0" VerticalAlignment="Center"
                                FontSize="12" TextTrimming="CharacterEllipsis"/>
                   </DockPanel>

@@ -568,10 +568,7 @@ public partial class Island : Window
             portal = new Portal(this);
             portal.Closed += (_, _) => portal = null;
         }
-        portal.Show();
-        Monitors.Place(portal, Monitors.Selected(Options.Monitor), 0, center: true);
-        portal.Activate();
-        portal.AnimateOpen(Options.Motion);
+        portal.Open();
     }
 
     private void UpdateFullscreen()

@@ -371,16 +371,28 @@ public partial class Portal : Window
             DragMove();
     }
 
-    internal void AnimateOpen(bool motion)
+    internal void Open()
     {
-        if (!motion)
-            return;
-        BeginAnimation(OpacityProperty, new DoubleAnimation(.2, 1, TimeSpan.FromMilliseconds(190)) { FillBehavior = FillBehavior.Stop });
-        PortalOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(260))
+        if (IsVisible)
         {
-            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut },
-            FillBehavior = FillBehavior.Stop
-        });
+            Activate();
+            return;
+        }
+
+        var motion = Options.Motion;
+        PortalSurface.BeginAnimation(OpacityProperty, null);
+        PortalSurface.Opacity = motion ? 0 : 1;
+        _ = new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
+        Monitors.Place(this, Monitors.Selected(Options.Monitor), 0, center: true);
+        Show();
+
+        if (motion)
+        {
+            PortalSurface.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            });
+        }
     }
 
     private void OnTabChanged(object sender, SelectionChangedEventArgs e)

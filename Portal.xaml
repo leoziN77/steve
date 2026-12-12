@@ -256,8 +256,7 @@
       </Setter>
     </Style>
   </Window.Resources>
-  <Border Background="#121216" CornerRadius="23" BorderBrush="#35343D" BorderThickness="1">
-    <Border.RenderTransform><TranslateTransform x:Name="PortalOffset"/></Border.RenderTransform>
+  <Border x:Name="PortalSurface" Background="#121216" CornerRadius="23" BorderBrush="#35343D" BorderThickness="1">
     <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0" TabStripPlacement="Left" Foreground="{StaticResource Ink}" SelectionChanged="OnTabChanged">
       <TabControl.Template>
         <ControlTemplate TargetType="TabControl">
@@ -409,7 +408,7 @@
         <TabItem x:Name="DictationTab" Header="Ditado" Tag="&#xE720;">
           <StackPanel>
             <TextBlock Style="{StaticResource Label}" Text="Ditado por voz"/>
-            <TextBlock Style="{StaticResource Description}" Text="Clique em um campo de texto e toque na tecla escolhida. Pressione Esc para parar."/>
+            <TextBlock Style="{StaticResource Description}" Text="Clique em um campo de texto e segure a tecla escolhida enquanto fala. Solte para transcrever ou pressione Esc para cancelar."/>
             <Border Style="{StaticResource Card}">
               <StackPanel>
                 <CheckBox x:Name="DictationOption" Content="Ativar o atalho de ditado" Click="SetDictation"/>

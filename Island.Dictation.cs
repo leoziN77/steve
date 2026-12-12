@@ -19,26 +19,25 @@ public partial class Island
 
     private void InitializeDictation()
     {
-        dictationShortcut = new DictationShortcut(Dispatcher, () => _ = ToggleDictationAsync(), () => StopDictation());
+        dictationShortcut = new DictationShortcut(Dispatcher, () => _ = StartDictationAsync(), FinishDictation, includeTranscription =>
+        {
+            if (includeTranscription || voiceActive)
+                StopDictation();
+        });
         voiceMeter.Tick += (_, _) => UpdateVoiceWave();
     }
 
     internal void ApplyDictationSettings()
     {
-        if (voiceActive)
+        if (voiceActive || speech is not null)
             StopDictation();
         try { dictationShortcut?.Set(Options.Dictation, Options.DictationShortcut); }
         catch (System.ComponentModel.Win32Exception) { ReportVoice("Não foi possível registrar o atalho de ditado no Windows.", "Atalho indisponível"); }
     }
 
-    private async Task ToggleDictationAsync()
+    private async Task StartDictationAsync()
     {
-        if (voiceActive)
-        {
-            StopDictation();
-            return;
-        }
-        if (!Options.Dictation || dictationShortcut is null)
+        if (voiceActive || speech is not null || !Options.Dictation || dictationShortcut is not { IsHeld: true })
             return;
         if (!DictationSession.ModelAvailable)
         {
@@ -58,12 +57,12 @@ public partial class Island
                 if (window == DictationTarget.ForegroundWindow)
                     target = await Task.Run(DictationTarget.Capture).WaitAsync(TimeSpan.FromSeconds(2));
             }
-            if (version != voiceVersion)
+            if (version != voiceVersion || !dictationShortcut.IsHeld)
                 return;
             if (target is null || target.Window != window)
             {
                 StopDictation();
-                ReportVoice("Clique em um campo de texto editável e toque no atalho novamente.", "Selecione um campo");
+                ReportVoice("Clique em um campo de texto editável e segure o atalho novamente.", "Selecione um campo");
                 return;
             }
 
@@ -79,11 +78,12 @@ public partial class Island
                 if (!ReferenceEquals(speech, session))
                     return;
                 StopDictation();
-                ReportVoice(error, "Ditado encerrado");
+                if (error is not null)
+                    ReportVoice(error, "Ditado encerrado");
             });
             session.Start();
             voiceMeter.Start();
-            DictationInfo = $"Ouvindo · {session.MicrophoneName}. Use Esc para parar.";
+            DictationInfo = $"Ouvindo · {session.MicrophoneName}. Solte a tecla para transcrever ou pressione Esc para cancelar.";
             portal?.RefreshDictation();
             RefreshLabels();
             ResizeIsland(animate: true);
@@ -97,6 +97,21 @@ public partial class Island
         }
     }
 
+    private void FinishDictation()
+    {
+        if (!voiceActive)
+            return;
+        if (speech is not { } session)
+        {
+            StopDictation();
+            return;
+        }
+
+        session.FinishRecording();
+        voiceActive = false;
+        EndRecordingDisplay("Transcrevendo… Use Esc para cancelar.");
+    }
+
     private void StopDictation()
     {
         voiceVersion++;
@@ -105,11 +120,16 @@ public partial class Island
             dictationShortcut.Active = false;
         var session = speech;
         speech = null;
-        voiceMeter.Stop();
         session?.Dispose();
+        EndRecordingDisplay(VoiceInfo);
+    }
+
+    private void EndRecordingDisplay(string status)
+    {
+        voiceMeter.Stop();
         EyeVisual.Visibility = Visibility.Visible;
         VoiceWave.Visibility = Visibility.Collapsed;
-        DictationInfo = VoiceInfo;
+        DictationInfo = status;
         portal?.RefreshDictation();
         RefreshLabels();
         ResizeIsland(animate: true);

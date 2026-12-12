@@ -10,20 +10,20 @@ internal sealed class DictationSession : IDisposable
     private const string ModelResource = "Steve.SpeechModel";
     private readonly CancellationTokenSource stopping = new();
     private readonly MicrophoneInput mic;
-    private readonly Channel<float[]> phrases = Channel.CreateBounded<float[]>(new BoundedChannelOptions(12)
-    {
-        SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest
-    });
+    private readonly Channel<float[]> phrases = Channel.CreateUnbounded<float[]>(
+        new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
+    private readonly object audioGate = new();
     private readonly SpeechChunks chunks = new(MicrophoneInput.SampleRate);
     private readonly DictationTarget target;
     private readonly string language;
+    private bool recording = true;
     private int disposed;
 
     public static bool ModelAvailable => typeof(DictationSession).Assembly.GetManifestResourceInfo(ModelResource) is not null;
     public float Level => mic.Level;
     public string MicrophoneName => mic.Name;
     public bool IsTargetWindowActive => target.IsForeground;
-    public event Action<string>? Ended;
+    public event Action<string?>? Ended;
 
     public DictationSession(DictationTarget target, string language, string? device)
     {
@@ -50,10 +50,9 @@ internal sealed class DictationSession : IDisposable
             using var factory = await LoadModelAsync(cancellation);
             using var processor = factory.CreateBuilder().WithLanguage(language).WithNoContext()
                 .WithThreads(Math.Clamp(Environment.ProcessorCount / 2, 1, 6)).Build();
-            var wroteText = false;
+            var words = new List<string>();
             await foreach (var samples in phrases.Reader.ReadAllAsync(cancellation))
             {
-                var words = new List<string>();
                 await foreach (var result in processor.ProcessAsync(samples, cancellation))
                 {
                     var fragment = Regex.Replace(result.Text, @"\s+", " ").Trim();
@@ -62,16 +61,11 @@ internal sealed class DictationSession : IDisposable
                         !(fragment.StartsWith('(') && fragment.EndsWith(')')))
                         words.Add(fragment);
                 }
-                if (words.Count == 0)
-                    continue;
-                var text = string.Join(" ", words);
-                if (!target.TryWrite(wroteText ? $" {text}" : text, cancellation))
-                {
-                    Report("Ditado encerrado · o campo de texto perdeu o foco.");
-                    return;
-                }
-                wroteText = true;
             }
+            if (words.Count > 0 && !target.TryWrite(string.Join(" ", words), cancellation))
+                Report("Ditado encerrado · o campo de texto perdeu o foco.");
+            else
+                Report(null);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -91,11 +85,26 @@ internal sealed class DictationSession : IDisposable
 
     private void OnAudio(float[] samples, float rms)
     {
-        if (Volatile.Read(ref disposed) == 0 && chunks.Push(samples, rms) is { } phrase)
-            phrases.Writer.TryWrite(phrase);
+        lock (audioGate)
+        {
+            if (recording && chunks.Push(samples, rms) is { } phrase)
+                phrases.Writer.TryWrite(phrase);
+        }
     }
 
-    private void Report(string message)
+    public void FinishRecording()
+    {
+        lock (audioGate)
+        {
+            recording = false;
+            if (chunks.Flush() is { } tail)
+                phrases.Writer.TryWrite(tail);
+            phrases.Writer.TryComplete();
+        }
+        CloseMicrophone();
+    }
+
+    private void Report(string? message)
     {
         if (Volatile.Read(ref disposed) == 0)
             Ended?.Invoke(message);
@@ -106,10 +115,19 @@ internal sealed class DictationSession : IDisposable
         if (Interlocked.Exchange(ref disposed, 1) != 0)
             return;
         stopping.Cancel();
+        lock (audioGate)
+        {
+            recording = false;
+            phrases.Writer.TryComplete();
+        }
+        CloseMicrophone();
+    }
+
+    private void CloseMicrophone()
+    {
         mic.Samples -= OnAudio;
         mic.Ended -= Report;
         mic.Dispose();
-        phrases.Writer.TryComplete();
     }
 }
 
@@ -156,6 +174,11 @@ internal sealed class SpeechChunks(int sampleRate)
         if (quiet < sampleRate * .42 && speech.Count < sampleRate * 5)
             return null;
 
+        return Flush();
+    }
+
+    public float[]? Flush()
+    {
         var phrase = voiced >= sampleRate * .18 ? speech.ToArray() : null;
         speech.Clear();
         voiced = quiet = 0;

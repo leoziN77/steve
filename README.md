@@ -23,6 +23,8 @@ Get-FileHash ./Steve.exe -Algorithm SHA256
 | **Codex** | [Instale o Codex CLI](https://developers.openai.com/codex/cli) e rode `codex login` no terminal. Escolha **Entrar com ChatGPT** no fluxo oficial ou use o método de autenticação suportado pela sua conta. |
 | **Claude Code** | [Instale o Claude Code nativo para Windows](https://code.claude.com/docs/en/setup) e configure uma chave própria da [Claude Console](https://platform.claude.com/) ou um [provedor compatível](https://code.claude.com/docs/en/third-party-integrations). Para usar a Claude Console, configure `ANTHROPIC_API_KEY` no ambiente do seu usuário do Windows e reabra a Steve. A integração pública usa acesso por API ou provedor. [Política de integração da Anthropic](https://code.claude.com/docs/en/legal-and-compliance) |
 
+Se quiser conferir pelo terminal, rode `codex login status` para Codex ou `claude auth status` para Claude Code. Se o CLI acabou de ser instalado ou configurado, feche e reabra a Steve antes de verificar a conexão.
+
 1. Abra **Configurações → Agentes**, selecione seu agente e clique em **Verificar conexão**.
 2. Volte à ilha, abra o cartão do agente e selecione a pasta de trabalho do projeto.
 3. Digite sua pergunta e pressione **Enter**. Use **Shift + Enter** para escrever em mais de uma linha.
@@ -35,9 +37,9 @@ A escolha de agente vale para a próxima conversa. Para trocar durante uma sess�
 1. Em **Configurações → Ditado**, ative **Ativar o atalho de ditado**.
 2. Escolha **Ctrl esquerdo**, **Ctrl direito**, **Alt esquerdo** ou **Alt direito** (AltGr), e o idioma. Português vem selecionado.
 3. Em **Microfone de entrada**, escolha um dispositivo ou mantenha **Padrão do Windows**. Clique em **Testar microfone** e fale para conferir o nível. Use **↻** para detectar dispositivos recém-conectados.
-4. Clique no campo em que quer escrever, por exemplo no Codex ou no WhatsApp Web, e toque na tecla sozinha. Combinações como Ctrl+C continuam disponíveis.
-5. Fale. A ilha recolhe e mostra ondas que reagem à voz. O texto entra por trechos conforme as frases são reconhecidas. Se o campo estiver dentro da própria ilha, ela fica aberta para manter o foco.
-6. Pressione **Esc** ou toque no atalho de novo para parar. O trecho em processamento é cancelado, e o texto já inserido fica no campo para você revisar.
+4. Clique no campo em que quer escrever, por exemplo no Codex ou no WhatsApp Web, e segure a tecla escolhida enquanto fala. Combinações como Ctrl+C continuam disponíveis.
+5. Solte a tecla. O microfone para, e a Steve insere no campo o que ouviu até esse momento. A ilha mostra ondas durante a gravação e fica aberta se o campo em uso estiver nela.
+6. Pressione **Esc** para cancelar antes de o texto ser inserido.
 
 O teste do microfone mede apenas o nível de entrada. Quando o microfone escolhido é desconectado, selecione outra entrada na Steve. O ditado precisa de acesso ao microfone para aplicativos da área de trabalho. O Whisper processa a voz no seu PC, sem gravar arquivos de áudio ou enviá-los a um servidor. O texto é digitado no campo editável em foco, com campos marcados como senha excluídos. A Steve não pressiona Enter.
 

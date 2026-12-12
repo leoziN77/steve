@@ -9,8 +9,9 @@ public enum DictationKey { LeftCtrl, RightCtrl, LeftAlt, RightAlt }
 internal sealed class DictationShortcut : IDisposable
 {
     private readonly Dispatcher dispatcher;
-    private readonly Action toggle;
-    private readonly Action cancel;
+    private readonly Action start;
+    private readonly Action finish;
+    private readonly Action<bool> cancel;
     private readonly HookProcedure callback;
     private IntPtr handle;
     private uint key;
@@ -19,11 +20,13 @@ internal sealed class DictationShortcut : IDisposable
     private bool escaping;
     private bool altGrControl;
     public bool Active { get; set; }
+    public bool IsHeld => pressed && armed;
 
-    public DictationShortcut(Dispatcher dispatcher, Action toggle, Action cancel)
+    public DictationShortcut(Dispatcher dispatcher, Action start, Action finish, Action<bool> cancel)
     {
         this.dispatcher = dispatcher;
-        this.toggle = toggle;
+        this.start = start;
+        this.finish = finish;
         this.cancel = cancel;
         callback = Filter;
     }
@@ -55,17 +58,20 @@ internal sealed class DictationShortcut : IDisposable
             var up = msg is 0x101 or 0x105;
             if (input.Key == 0xA2 && input.ScanCode == 0x21D)
             {
-                // Windows reports a synthesized left Ctrl as part of a physical AltGr tap.
+                // Windows reports a synthesized left Ctrl as part of a physical AltGr press.
                 altGrControl = down;
                 return CallNextHookEx(handle, code, message, data);
             }
             if ((input.Flags & 0x10) == 0)
             {
                 var virtualKey = NormalizeModifier(input.Key, input.ScanCode, input.Flags);
-                if (virtualKey == 0x1B && ((Active && down) || escaping))
+                if (virtualKey == 0x1B && (((Active || armed) && down) || escaping))
                 {
                     if (!escaping && down)
-                        dispatcher.BeginInvoke(cancel, DispatcherPriority.Input);
+                    {
+                        armed = false;
+                        dispatcher.BeginInvoke(() => cancel(true), DispatcherPriority.Input);
+                    }
                     escaping = !up;
                     return new IntPtr(1);
                 }
@@ -76,18 +82,25 @@ internal sealed class DictationShortcut : IDisposable
                     {
                         pressed = true;
                         armed = !OtherModifierHeld();
-                        if (armed && key is 0xA4 or 0xA5)
-                            dispatcher.BeginInvoke(PreserveAltFocus, DispatcherPriority.Input);
+                        if (armed)
+                        {
+                            if (key is 0xA4 or 0xA5)
+                                dispatcher.BeginInvoke(PreserveAltFocus, DispatcherPriority.Input);
+                            dispatcher.BeginInvoke(start, DispatcherPriority.Input);
+                        }
                     }
                     else if (up)
                     {
                         if (armed)
-                            dispatcher.BeginInvoke(toggle, DispatcherPriority.Input);
+                            dispatcher.BeginInvoke(finish, DispatcherPriority.Input);
                         pressed = armed = false;
                     }
                 }
-                else if (down)
+                else if (down && armed)
+                {
                     armed = false;
+                    dispatcher.BeginInvoke(() => cancel(false), DispatcherPriority.Input);
+                }
             }
         }
         return CallNextHookEx(handle, code, message, data);

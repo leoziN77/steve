@@ -38,8 +38,10 @@ internal static class Monitors
 
         var area = screen.WorkingArea;
         var scale = Scale(screen);
-        var left = area.Left + (area.Width - window.ActualWidth * scale) / 2;
-        var top = area.Top + (center ? Math.Max(0, (area.Height - window.ActualHeight * scale) / 2) : offset * scale);
+        var width = center && window.ActualWidth == 0 ? window.Width : window.ActualWidth;
+        var height = center && window.ActualHeight == 0 ? window.Height : window.ActualHeight;
+        var left = area.Left + (area.Width - width * scale) / 2;
+        var top = area.Top + (center ? Math.Max(0, (area.Height - height * scale) / 2) : offset * scale);
         SetWindowPos(handle, IntPtr.Zero, (int)Math.Round(left), (int)Math.Round(top), 0, 0, 0x0015);
     }
 

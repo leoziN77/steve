@@ -7,6 +7,9 @@
     <SolidColorBrush x:Key="Accent" Color="#D9CAFF"/>
     <SolidColorBrush x:Key="AccentSurface" Color="#332742"/>
     <SolidColorBrush x:Key="AccentSelection" Color="#2C2736"/>
+    <SolidColorBrush x:Key="AccentTrack" Color="#453955"/>
+    <SolidColorBrush x:Key="AccentMuted" Color="#82768E"/>
+    <SolidColorBrush x:Key="AccentStrong" Color="#AA8DDD"/>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
@@ -61,10 +64,10 @@
           <Track.Thumb>
             <Thumb>
               <Thumb.Template><ControlTemplate TargetType="Thumb">
-                <Border x:Name="Handle" Background="#5E576B" CornerRadius="3" Margin="2"/>
+                <Border x:Name="Handle" Background="{DynamicResource AccentMuted}" CornerRadius="3" Margin="2"/>
                 <ControlTemplate.Triggers>
-                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="#82768E"/></Trigger>
-                  <Trigger Property="IsDragging" Value="True"><Setter TargetName="Handle" Property="Background" Value="#A28DB8"/></Trigger>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="{DynamicResource AccentStrong}"/></Trigger>
+                  <Trigger Property="IsDragging" Value="True"><Setter TargetName="Handle" Property="Background" Value="{DynamicResource Accent}"/></Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate></Thumb.Template>
             </Thumb>

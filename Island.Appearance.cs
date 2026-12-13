@@ -39,6 +39,9 @@ public partial class Island
         resources["Accent"] = new SolidColorBrush(Tint(255, .48));
         resources["AccentSurface"] = new SolidColorBrush(Tint(21, .21));
         resources["AccentSelection"] = new SolidColorBrush(Tint(23, .15));
+        resources["AccentTrack"] = new SolidColorBrush(Tint(27, .30));
+        resources["AccentMuted"] = new SolidColorBrush(Tint(63, .40));
+        resources["AccentStrong"] = new SolidColorBrush(Tint(155, .70));
         EyeGlow.Color = color;
         var glow = Tint(14, .24);
         ThemeBackdrop.Background = new RadialGradientBrush(glow, Color.FromRgb(13, 13, 18))

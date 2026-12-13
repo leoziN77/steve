@@ -5,10 +5,6 @@
         ResizeMode="NoResize" ShowInTaskbar="False" KeyDown="OnKeyDown">
   <Window.Resources>
     <SolidColorBrush x:Key="ControlSurfaceBrush" Color="#25242D"/>
-    <SolidColorBrush x:Key="ControlBorderBrush" Color="#3D3947"/>
-    <SolidColorBrush x:Key="ControlHoverBrush" Color="#5F516E"/>
-    <SolidColorBrush x:Key="ControlFocusBrush" Color="#927DB2"/>
-    <SolidColorBrush x:Key="RailBrush" Color="#393544"/>
     <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontSize" Value="27"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
@@ -33,7 +29,7 @@
         </Border>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value=".82"/></Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonSurface" Property="Background" Value="#4C3D61"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonSurface" Property="Background" Value="{DynamicResource AccentTrack}"/></Trigger>
           <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value=".64"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value=".42"/></Trigger>
         </ControlTemplate.Triggers>
@@ -43,7 +39,7 @@
       <Setter Property="Background" Value="{StaticResource ControlSurfaceBrush}"/>
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentTrack}"/>
       <Setter Property="Padding" Value="10,7"/>
       <Setter Property="MinHeight" Value="34"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -53,8 +49,8 @@
           <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"/>
         </Border>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="FieldSurface" Property="BorderBrush" Value="{StaticResource ControlHoverBrush}"/></Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FieldSurface" Property="BorderBrush" Value="{StaticResource ControlFocusBrush}"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="FieldSurface" Property="BorderBrush" Value="{DynamicResource AccentMuted}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FieldSurface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -71,7 +67,7 @@
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
         <Grid x:Name="SliderSurface" Height="25" Background="Transparent" Cursor="Hand">
-          <Border Background="{StaticResource RailBrush}" CornerRadius="2" Height="4" VerticalAlignment="Center" Margin="6,0"/>
+          <Border Background="{DynamicResource AccentTrack}" CornerRadius="2" Height="4" VerticalAlignment="Center" Margin="6,0"/>
           <Track x:Name="PART_Track">
             <Track.DecreaseRepeatButton>
               <RepeatButton Style="{StaticResource SliderRailButton}" Background="{DynamicResource Accent}" Command="{x:Static Slider.DecreaseLarge}"/>
@@ -82,21 +78,21 @@
             <Track.Thumb>
               <Thumb Width="15" Height="15">
                 <Thumb.Template><ControlTemplate TargetType="Thumb">
-                  <Ellipse Fill="#EFEBF6" Stroke="{DynamicResource Accent}" StrokeThickness="1"/>
+                  <Ellipse Fill="#F0F0F2" Stroke="{DynamicResource Accent}" StrokeThickness="1"/>
                 </ControlTemplate></Thumb.Template>
               </Thumb>
             </Track.Thumb>
           </Track>
         </Grid>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="SliderSurface" Property="Background" Value="#25212F"/></Trigger>
+          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="SliderSurface" Property="Background" Value="{DynamicResource AccentSelection}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="SliderSurface" Property="Opacity" Value=".4"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ProgressBar">
       <Setter Property="Height" Value="4"/>
-      <Setter Property="Background" Value="{StaticResource RailBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource AccentTrack}"/>
       <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
         <Grid x:Name="PART_Track">
@@ -134,13 +130,13 @@
             <Grid MinHeight="26" Background="Transparent">
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
               <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0" RecognizesAccessKey="True"/>
-              <Border x:Name="Rail" Grid.Column="1" Background="#453955" Width="35" Height="19" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <Border x:Name="Rail" Grid.Column="1" Background="{DynamicResource AccentTrack}" Width="35" Height="19" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
               <Ellipse x:Name="Knob" Grid.Column="1" Fill="{DynamicResource Accent}" Width="11" Height="11" Margin="0,0,19,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Rail" Property="Background" Value="#AA8DDD"/>
-                <Setter TargetName="Knob" Property="Fill" Value="#1F152F"/>
+                <Setter TargetName="Rail" Property="Background" Value="{DynamicResource AccentStrong}"/>
+                <Setter TargetName="Knob" Property="Fill" Value="#18181D"/>
                 <Setter TargetName="Knob" Property="Margin" Value="0,0,4,0"/>
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Rail" Property="BorderBrush" Value="White"/><Setter TargetName="Rail" Property="BorderThickness" Value="1"/></Trigger>
@@ -164,7 +160,7 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsSelected" Value="True"><Setter TargetName="Well" Property="Background" Value="{DynamicResource AccentSurface}"/><Setter TargetName="Well" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="#726582"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="{DynamicResource AccentMuted}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Well" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value>
@@ -194,7 +190,7 @@
     <Style x:Key="DictationPicker" TargetType="ComboBox">
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="Background" Value="{StaticResource ControlSurfaceBrush}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentTrack}"/>
       <Setter Property="MinHeight" Value="33"/>
       <Setter Property="MaxDropDownHeight" Value="208"/>
       <Setter Property="ItemContainerStyle" Value="{StaticResource PickerItem}"/>
@@ -215,7 +211,7 @@
           </DockPanel>
           <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" VerticalOffset="4"
                  IsOpen="{TemplateBinding IsDropDownOpen}">
-            <Border Background="#25242C" BorderBrush="#454050" BorderThickness="1" CornerRadius="10" Padding="4"
+            <Border Background="#25242C" BorderBrush="{DynamicResource AccentTrack}" BorderThickness="1" CornerRadius="10" Padding="4"
                     Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
               <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -224,8 +220,8 @@
           </Popup>
         </Grid>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PickerSurface" Property="BorderBrush" Value="{StaticResource ControlHoverBrush}"/></Trigger>
-          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PickerSurface" Property="BorderBrush" Value="{StaticResource ControlFocusBrush}"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PickerSurface" Property="BorderBrush" Value="{DynamicResource AccentMuted}"/></Trigger>
+          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PickerSurface" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="PickerSurface" Property="Opacity" Value=".5"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -267,7 +263,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#24242C"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="Background" Value="#292832"/></Trigger>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSelection}"/><Setter Property="Foreground" Value="#F3ECFA"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSelection}"/><Setter Property="Foreground" Value="#F4F4F6"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value>
       </Setter>
@@ -459,7 +455,7 @@
                 </DockPanel>
                 <DockPanel Margin="0,10,0,0">
                   <Button x:Name="TestMicrophoneButton" DockPanel.Dock="Left" Click="TestMicrophone" Content="Testar microfone" Padding="10,5" Margin="0,0,10,0"/>
-                  <ProgressBar x:Name="MicrophoneLevel" Maximum="1" Height="4" Foreground="{DynamicResource Accent}" Background="#383442"
+                  <ProgressBar x:Name="MicrophoneLevel" Maximum="1" Height="4" Foreground="{DynamicResource Accent}" Background="{DynamicResource AccentTrack}"
                                VerticalAlignment="Center" AutomationProperties.Name="Nível de entrada do microfone"/>
                 </DockPanel>
                 <TextBlock x:Name="MicrophoneStatus" Style="{StaticResource Description}" Margin="0,6,0,0"/>
